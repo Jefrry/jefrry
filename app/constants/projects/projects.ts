@@ -66,8 +66,8 @@ export const PROJECTS: PortfolioProject[] = [
       ru: {
         title: 'Typing Cat — плагин для Obsidian с печатающим котом',
         coverAlt: 'Белый кот с сердечком и индикатором скорости печати на фоне кристаллов Obsidian',
-        summary: 'Typing Cat — плагин для Obsidian с котом, который печатает вместе с вами, и отслеживанием скорости в словах и символах в минуту или символах в секунду.',
-        description: 'Typing Cat — плагин для Obsidian с печатающим котом, который составляет компанию во время работы с текстом и отслеживает скорость печати.',
+        summary: 'Typing Cat — плагин для Obsidian с котом, который печатает вместе с вами, и отслеживанием скорости в словах и символах в минуту или символах в секунду. Более 1 000 скачиваний.',
+        description: 'Typing Cat — плагин для Obsidian с печатающим котом, который составляет компанию во время работы с текстом и отслеживает скорость печати. Более 1 000 скачиваний.',
         context: 'После включения кот появляется поверх окна Obsidian и двигает лапами в ритме печати в любом редакторе. Если отображение скорости включено, текущая скорость выводится под котом. Плагин предназначен для настольных компьютеров.',
         results: [
           'Анимация кота поверх интерфейса в ритме печати в реальном времени.',
@@ -83,8 +83,8 @@ export const PROJECTS: PortfolioProject[] = [
       en: {
         title: 'Typing Cat — Obsidian typing cat plugin',
         coverAlt: 'White cat with a heart and a typing speed indicator against Obsidian crystals',
-        summary: 'Typing Cat is an Obsidian plugin with a cat that types along with you and tracks typing speed in words or characters per minute, or characters per second.',
-        description: 'Typing Cat is an Obsidian plugin with a typing cat that keeps you company while you write and tracks your typing speed.',
+        summary: 'Typing Cat is an Obsidian plugin with a cat that types along with you and tracks typing speed in words or characters per minute, or characters per second. Over 1,000 downloads.',
+        description: 'Typing Cat is an Obsidian plugin with a typing cat that keeps you company while you write and tracks your typing speed. Over 1,000 downloads.',
         context: 'Once enabled, the cat appears over the Obsidian window and moves its paws in time with your typing in any editor. When the speed display is enabled, your current typing speed appears below the cat. The plugin is designed for desktop use.',
         results: [
           'A cat overlay animated in time with your typing in real time.',
@@ -106,8 +106,8 @@ export const PROJECTS: PortfolioProject[] = [
     content: {
       ru: {
         title: 'Em Dash Replace — плагин для замены дефисов в Obsidian',
-        summary: 'Em Dash Replace — плагин для Obsidian, который заменяет пробел и два дефиса на длинное тире при печати. Работает на компьютерах и мобильных устройствах.',
-        description: 'Em Dash Replace — плагин для Obsidian, который автоматически заменяет пробел и два дефиса ( --) на длинное тире (—) во время печати.',
+        summary: 'Em Dash Replace — плагин для Obsidian, который заменяет пробел и два дефиса на длинное тире при печати. Работает на компьютерах и мобильных устройствах. Более 1 000 скачиваний.',
+        description: 'Em Dash Replace — плагин для Obsidian, который автоматически заменяет пробел и два дефиса ( --) на длинное тире (—) во время печати. Более 1 000 скачиваний.',
         context: 'Для замены достаточно ввести пробел и два дефиса ( --). В блоках кода и встроенном коде замена не выполняется, чтобы сохранить форматирование. Плагин работает на настольных компьютерах и мобильных устройствах.',
         results: [
           'Автоматическая замена пробела и двух дефисов ( --) на длинное тире (—) во время печати.',
@@ -117,8 +117,8 @@ export const PROJECTS: PortfolioProject[] = [
       },
       en: {
         title: 'Em Dash Replace — Obsidian dash replacement plugin',
-        summary: 'Em Dash Replace is an Obsidian plugin that converts a space and two hyphens to an em dash as you type. Available on desktop and mobile.',
-        description: 'Em Dash Replace is an Obsidian plugin that automatically replaces a space followed by two hyphens ( --) with an em dash (—) as you type.',
+        summary: 'Em Dash Replace is an Obsidian plugin that converts a space and two hyphens to an em dash as you type. Available on desktop and mobile. Over 1,000 downloads.',
+        description: 'Em Dash Replace is an Obsidian plugin that automatically replaces a space followed by two hyphens ( --) with an em dash (—) as you type. Over 1,000 downloads.',
         context: 'To trigger a replacement, type a space followed by two hyphens ( --). The plugin leaves hyphens unchanged inside code blocks and inline code to preserve formatting. It works on desktop and mobile devices.',
         results: [
           'Automatic replacement of a space and two hyphens ( --) with an em dash (—) while typing.',

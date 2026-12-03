@@ -6,20 +6,22 @@ export const EXPERIENCES: readonly Experience[] = [
     "date": "АПРЕЛЬ 2026",
     "role": "Full-stack developer",
     "company": "NDA",
-    "summary": "Автоматизированная банковская система.",
+    "summary": "Веб- и мобильное приложения для автоматизированной банковской системы (АБС).",
     "tech": [
       "Vue",
       "TypeScript",
-      "Node.JS",
+      "Apache Cordova",
+      "Node.js",
       "Koa",
       "MongoDB",
       "Docker"
     ],
     "more": [
+      "Разрабатывал гибридное мобильное приложение для iOS и Android на Apache Cordova с использованием WebView для отображения веб-интерфейса.",
       "Разработал единый язык фильтрации данных (DSL) для MongoDB и PostgreSQL, унифицировав формирование запросов к разным типам баз данных.",
       "Повысил безопасность приложения, внедрив двухфакторную аутентификацию (2FA) на основе TOTP."
     ],
-    "active": "HTML, CSS, JavaScript, TypeScript, Vue, Vuex, Node.JS, Koa, MongoDB, Vite, Docker, Jest, Git, Docker, CI/CD, Gitlab CI",
+    "active": "HTML, CSS, JavaScript, TypeScript, Vue, Vuex, Vite, Apache Cordova, WebView, iOS, Android, Node.js, Koa, MongoDB, Jest, Git, Docker, CI/CD, GitLab CI",
     "rare": "PostgreSQL, Bootstrap",
     "used": "Python"
   },
@@ -114,8 +116,9 @@ export const EXPERIENCES: readonly Experience[] = [
 const ENGLISH_EXPERIENCES: Record<string, Pick<Experience, 'date' | 'summary' | 'more'>> = {
   "NDA": {
     "date": "APRIL 2026",
-    "summary": "Automated banking system.",
+    "summary": "Web and mobile applications for an automated banking system.",
     "more": [
+      "Developed a hybrid mobile application for iOS and Android using Apache Cordova and WebView to render the web interface.",
       "Developed a unified data filtering language (DSL) for MongoDB and PostgreSQL, unifying query construction for different types of databases.",
       "Improved application security by implementing two-factor authentication (2FA) based on TOTP."
     ]
