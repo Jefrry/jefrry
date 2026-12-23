@@ -164,4 +164,40 @@ export const PROJECTS: PortfolioProject[] = [
       },
     },
   },
+  {
+    id: 'post-sentry',
+    technologies: ['Node.js', 'TypeScript', 'Telegraf', 'GramJS', 'MTProto', 'Prisma', 'SQLite', 'Docker'],
+    cover: '/assets/projects/post-sentry.svg',
+    externalUrl: 'https://t.me/PostSentryBot',
+    content: {
+      ru: {
+        title: 'PostSentry — Telegram-бот для мониторинга каналов по ключевым словам',
+        coverAlt: 'Логотип PostSentry с выделенным словом в облачке сообщения',
+        summary: 'PostSentry отслеживает новые посты в публичных Telegram-каналах и присылает вам публикации, в которых встречаются выбранные слова или фразы.',
+        description: 'PostSentry помогает следить за нужными темами в Telegram. Укажите публичный канал, добавьте ключевые слова и выберите, как часто проверять новые посты. Бот пришлёт совпадения в личный чат.',
+        context: 'Например, если вы ищете работу, добавьте канал с вакансиями и укажите «React» и «Vue». Бот пришлёт новые вакансии, в которых упоминается хотя бы одна из этих технологий.',
+        results: [
+          'До 20 ключевых слов или фраз для каждого отслеживания.',
+          'Поиск без учёта регистра. «React» и «react» дают одинаковый результат.',
+          'Проверка новых постов каждые 1, 3, 6, 12 или 24 часа.',
+          'Если канал запрещает пересылку, бот отправляет ссылку на публикацию.',
+          'После перерыва бот проверяет пропущенные посты и не присылает уже отправленные повторно.',
+        ],
+      },
+      en: {
+        title: 'PostSentry — Telegram Bot for Channel Monitoring and Keyword Alerts',
+        coverAlt: 'PostSentry logo showing a highlighted word in a chat bubble',
+        summary: 'PostSentry monitors public Telegram channels for new posts that match your keywords or phrases and forwards them to your private chat.',
+        description: 'PostSentry helps you follow specific topics on Telegram. Add a public channel, enter your keywords and choose how often to check for new posts. The bot sends matches directly to your private chat.',
+        context: 'For example, if you’re looking for a job, add a channel that posts job openings and enter “React” and “Vue” as keywords. You’ll get new listings that mention either technology.',
+        results: [
+          'Set up to 20 keywords or phrases per alert.',
+          'Search is case-insensitive, so “React” and “react” match the same posts.',
+          'Check for new posts every 1, 3, 6, 12 or 24 hours.',
+          'Get a link to the original post when a channel blocks forwarding.',
+          'After downtime, the bot checks missed posts without resending previous matches.',
+        ],
+      },
+    },
+  },
 ];
