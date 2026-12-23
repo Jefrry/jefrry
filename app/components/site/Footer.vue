@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { profile, text, homePath } = useLanguage();
+const { profile, text, homePath, privacyPath } = useLanguage();
 const { trackContact } = useAnalytics();
 </script>
 
@@ -16,7 +16,11 @@ const { trackContact } = useAnalytics();
     </div>
 
     <div class="mt-7 flex flex-wrap justify-between gap-4 py-6 text-[10px] text-muted">
-      <span>© 2026 {{ profile.name }}</span>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span>© 2026 {{ profile.name }}</span>
+
+        <NuxtLink :to="privacyPath" class="border-l border-line pl-3">{{ text.privacyPolicy }}</NuxtLink>
+      </div>
 
       <a :href="`${homePath}#top`">{{ text.backToTop }}</a>
     </div>

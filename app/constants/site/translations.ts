@@ -12,6 +12,7 @@ interface Translation {
   language: string;
   skip: string;
   backToTop: string;
+  privacyPolicy: string;
   authorContacts: string;
   technologies: string;
   mainTechnologies: string;
@@ -36,6 +37,7 @@ export const TRANSLATIONS: Record<Language, Translation> = {
     language: 'Язык',
     skip: 'К содержимому',
     backToTop: 'Вернуться наверх ↑',
+    privacyPolicy: 'Политика конфиденциальности',
     authorContacts: 'Контакты автора',
     technologies: 'Технологии',
     mainTechnologies: 'Основные технологии',
@@ -58,6 +60,7 @@ export const TRANSLATIONS: Record<Language, Translation> = {
     language: 'Language',
     skip: 'Skip to content',
     backToTop: 'Back to top ↑',
+    privacyPolicy: 'Privacy Policy',
     authorContacts: 'Author contacts',
     technologies: 'Technologies',
     mainTechnologies: 'Main technologies',
