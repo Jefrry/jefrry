@@ -1,4 +1,5 @@
 import { getPublishedPages } from '~/constants/site/publishedPages';
+import type { NuxtApp } from '#app';
 
 type MetricaCommand = [counter: number, method: string, ...args: unknown[]];
 type Metrica = ((...command: MetricaCommand) => void) & { a?: IArguments[]; l?: number };
@@ -9,7 +10,48 @@ declare global {
   }
 }
 
-export default defineNuxtPlugin((nuxtApp) => {
+function scheduleNonBounce(send: () => void) {
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal, passive: true };
+  let remaining = 15_000;
+  let startedAt = 0;
+  let timer: number | undefined;
+
+  function cancel() {
+    window.clearTimeout(timer);
+    listeners.abort();
+  }
+
+  function resume() {
+    if (timer !== undefined || document.hidden) return;
+    startedAt = performance.now();
+    timer = window.setTimeout(() => {
+      cancel();
+      send();
+    }, remaining);
+  }
+
+  function pause() {
+    if (timer === undefined) return;
+    remaining = Math.max(0, remaining - (performance.now() - startedAt));
+    window.clearTimeout(timer);
+    timer = undefined;
+  }
+
+  window.addEventListener('focus', resume, options);
+  window.addEventListener('blur', pause, options);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+    else if (document.hasFocus()) resume();
+  }, options);
+  for (const event of ['click', 'mousemove', 'keydown', 'scroll']) {
+    document.addEventListener(event, resume, options);
+  }
+
+  return cancel;
+}
+
+function setup(nuxtApp: NuxtApp) {
   const id = String(useRuntimeConfig().public.yandexMetricaId);
   const local = /^(localhost|.*\.localhost|127(?:\.\d+){3}|\[::1\]|0\.0\.0\.0)$/i.test(location.hostname);
   const counter = Number(id);
@@ -20,7 +62,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const route = useRoute();
   const router = useRouter();
   const error = useError();
-  const choice = useState<'declined' | 'accepted' | null>('analytics-choice', () => null);
+  const { choice, refresh: refreshConsent } = nuxtApp.$analyticsConsent;
   const { language } = useLanguage();
   const head = nuxtApp.vueApp.runWithContext(() => injectHead());
   const publishedPages = new Set(getPublishedPages(router.getRoutes()));
@@ -37,6 +79,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   let firstDocumentView = true;
   let previousPath: string | undefined;
   let tagLoad: Promise<boolean> | undefined;
+  let cancelNonBounce: (() => void) | undefined;
   const pendingGoals: [name: string, params: Record<string, string>][] = [];
 
   function command(method: string, ...args: unknown[]) {
@@ -94,12 +137,16 @@ export default defineNuxtPlugin((nuxtApp) => {
     pageVersion++;
     previousPath = undefined;
     pendingGoals.length = 0;
+    cancelNonBounce?.();
+    cancelNonBounce = undefined;
     if (!active) return;
     active = false;
     command('destruct');
   }
 
   function canTrackPage() {
+    // Same-document storage changes do not dispatch a storage event here.
+    refreshConsent();
     return allowed.value && !changingPage && route.path === router.currentRoute.value.path;
   }
 
@@ -149,11 +196,16 @@ export default defineNuxtPlugin((nuxtApp) => {
         webvisor: false,
         clickmap: false,
         trackLinks: false,
-        accurateTrackBounce: true,
+        accurateTrackBounce: false,
         url: url.href,
         referrer,
       });
       if (!active) return;
+      // Check consent at dispatch time, including localStorage property mutations.
+      cancelNonBounce = scheduleNonBounce(() => {
+        refreshConsent();
+        if (active && allowed.value) command('notBounce');
+      });
     }
 
     command('hit', url.href, {
@@ -191,4 +243,6 @@ export default defineNuxtPlugin((nuxtApp) => {
   watch(() => route.path, trackPage, { flush: 'post' });
 
   return { provide: { metricaGoal: trackGoal } };
-});
+}
+
+export default defineNuxtPlugin({ dependsOn: ['analytics-consent'], setup });

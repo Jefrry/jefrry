@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { privacyPath, text } = useLanguage();
-const choice = useState<'declined' | 'accepted' | null>('analytics-choice', () => null);
+const { choice, choose } = useNuxtApp().$analyticsConsent;
 </script>
 
 <template>
@@ -11,9 +11,9 @@ const choice = useState<'declined' | 'accepted' | null>('analytics-choice', () =
       <NuxtLink :to="privacyPath" class="mt-2 inline-block text-accent underline transition-none">{{ text.privacyPolicy }}</NuxtLink>
 
       <div class="mt-4 grid grid-cols-2 gap-3">
-        <button type="button" class="cursor-pointer rounded border border-accent px-2 py-2 hover:bg-line" @click="choice = 'declined'">{{ text.cookieBanner.decline }}</button>
+        <button type="button" class="cursor-pointer rounded border border-accent px-2 py-2 hover:bg-line" @click="choose('declined')">{{ text.cookieBanner.decline }}</button>
 
-        <button type="button" class="cursor-pointer rounded border border-accent px-2 py-2 hover:bg-line" @click="choice = 'accepted'">{{ text.cookieBanner.accept }}</button>
+        <button type="button" class="cursor-pointer rounded border border-accent px-2 py-2 hover:bg-line" @click="choose('accepted')">{{ text.cookieBanner.accept }}</button>
       </div>
     </aside>
   </div>
