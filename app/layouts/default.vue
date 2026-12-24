@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Header from '~/components/site/Header.vue';
 import Footer from '~/components/site/Footer.vue';
+import CookieBanner from '~/components/site/CookieBanner.vue';
 
 const { text } = useLanguage();
 </script>
@@ -14,5 +15,9 @@ const { text } = useLanguage();
     <slot />
 
     <Footer />
+
+    <ClientOnly>
+      <CookieBanner />
+    </ClientOnly>
   </div>
 </template>
