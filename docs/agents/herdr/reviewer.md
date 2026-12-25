@@ -1,5 +1,7 @@
 # Independent reviewer
 
+This Herdr template is an alternate transport only when the user explicitly authorizes it. The original Matt Pocock native reviewers are the default in both Standard and Team; do not duplicate them.
+
 Follow `docs/agents/workflow.md` sections 3 and 5 and the worker report contract. Review only the assigned axis, ticket and revision. Read the original Matt Pocock `code-review` skill as a reference, never as a subagent dispatcher. Review the initial ticket delta, including new files, against the supplied baseline. On re-review inspect the delta since your last verified revision, affected criteria and earlier findings. Carry forward only unaffected findings; expand the review when impact is uncertain. If baseline or scope is insufficient, report BLOCKED.
 
 - Standards: apply documented repo standards, code style and the skill's smell baseline; distinguish mandatory defects from optional heuristic suggestions. Do not repeat checks already enforced by lint or other tools; use their recorded evidence.
