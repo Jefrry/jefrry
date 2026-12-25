@@ -1,14 +1,12 @@
 <h1 align="center"><a href="#">&#x200B;</a>✨Egor Ilin✨</h1>
 <h3 align="center"><a href="#">&#x200B;</a>Fullstack developer</h3>
+</p>
 <div align="center">
+<a href="https://jefrry.dev">
+  <img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-jefrry.dev-6C47D9?style=for-the-badge" />
+</a>
 <a href="mailto:contact@jefrry.dev">
   <img src="https://img.shields.io/badge/Email-1f1f1f?style=for-the-badge&logo=gmail&logoColor=white" />
-</a>
-<a href="https://t.me/jefrry">
-  <img src="https://img.shields.io/badge/Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" />
-</a>
-<a href="https://www.linkedin.com/in/jefrry">
-  <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" />
 </a>
 </div>
 <p align="center">
@@ -34,43 +32,5 @@
 <h3 align="center"><a href="#">&#x200B;</a>🛢Database🛢</h3>
 <div align="center">
   <img alt="PostgresSQL" src="https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white"/>
+  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white"/>
 </div>
-<h3 align="center"><a href="#">&#x200B;</a>💡Projects💡</h3>
-<table align="center">
-  <tr>
-    <th  style="min-width: 220px;">⚛️Frontend</th>
-    <th  style="min-width: 220px;">🛠️Backend</th>
-    <th  style="min-width: 220px;">⚙️Other</th>
-  </tr>
-  <tr>
-    <td>
-      <a href="https://github.com/Jefrry/short-linker-front" target="__blank"><img src="https://cdn.simpleicons.org/react/61DAFB" height="20" style="vertical-align:middle;"/><br>Short Linker</a>
-    </td>
-    <td>
-      <a href="https://github.com/Jefrry/short-linker" target="__blank"><img src="https://cdn.simpleicons.org/go/00ADD8" height="20" style="vertical-align:middle;"/><br>Short Linker</a>
-    </td>
-    <td>
-      <a href="https://github.com/Jefrry/project-gameface" target="__blank"><img src="https://cdn.simpleicons.org/python/3776AB" height="20" style="vertical-align:middle;"/><br>Project Gameface</a>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <a href="https://github.com/Jefrry/obsidian-typing-cat" target="__blank"><img src="https://cdn.simpleicons.org/obsidian/483699" height="20" style="vertical-align:middle;"/><br>Typing Cat</a>
-    </td>
-  </tr>
-<tr>
-	<td>
-	  <a href="https://github.com/Jefrry/obsidian-em-dash-replace" target="__blank"><img src="https://cdn.simpleicons.org/obsidian/483699" height="20" style="vertical-align:middle;"/><br>Em Dash Replace</a>
-	</td>
-</tr>
-<tr>
-	<td>
-	  <a href="https://github.com/ya-porto/Yaporto-rpg" target="__blank"><img src="https://cdn.simpleicons.org/react/61DAFB" height="20" style="vertical-align:middle;"/><br>Browser game</a>
-	</td>
-</tr>
-<tr>
-	<td>
-	  <a href="https://github.com/Jefrry/mf.messenger.praktikum.yandex" target="__blank"><img src="https://cdn.simpleicons.org/typescript/3178C6" height="20" style="vertical-align:middle;"/><br>Messenger</a>
-	</td>
-</tr>
-</table>
