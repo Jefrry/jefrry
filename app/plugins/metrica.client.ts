@@ -103,7 +103,7 @@ function setup(nuxtApp: NuxtApp) {
   const head = nuxtApp.vueApp.runWithContext(() => injectHead());
   const trackablePaths = new Set(getPublishedPages(router.getRoutes()));
   for (const path of PRIVACY_ROUTES) trackablePaths.delete(path);
-  const documentUrl = new URL(location.href);
+  const documentPath = location.pathname;
   const documentReferrerPath = getMetricaReferrerPath(document.referrer, location.origin, trackablePaths);
   const disableCounterKey = `disableYaCounter${counter}` as const;
   const excludedDestination = shallowRef<RouteLocationNormalized>();
@@ -121,7 +121,7 @@ function setup(nuxtApp: NuxtApp) {
   let changingPage = false;
   let pageVersion = 0;
   let active = false;
-  let firstDocumentView = isPublishedMetricaPath(documentUrl.pathname, trackablePaths) && !error.value;
+  let firstDocumentView = isPublishedMetricaPath(documentPath, trackablePaths) && !error.value;
   let previousPath: string | undefined;
   let tag: { target: MetricaWindow; ready: Promise<boolean>; dispose: () => void } | undefined;
   let cancelNonBounce: (() => void) | undefined;
@@ -252,9 +252,9 @@ function setup(nuxtApp: NuxtApp) {
     }
     if (version !== pageVersion || !canTrackPage() || path !== route.path || path === previousPath) return;
 
-    const useDocumentAttribution = firstDocumentView && path === documentUrl.pathname;
+    const useDocumentReferrer = firstDocumentView && path === documentPath;
     const url = new URL(path, location.origin);
-    const previousPage = previousPath ?? (useDocumentAttribution ? documentReferrerPath : undefined);
+    const previousPage = previousPath ?? (useDocumentReferrer ? documentReferrerPath : undefined);
     const referer = previousPage ? `${location.origin}${previousPage}` : undefined;
     if (!tag) return;
     try {
@@ -265,7 +265,7 @@ function setup(nuxtApp: NuxtApp) {
       stopCounter();
       return;
     }
-    if (useDocumentAttribution) copyMetricaCampaign(documentUrl, url);
+    if (firstDocumentView) copyMetricaCampaign(new URL(location.href), url);
 
     if (!active) {
       tag.target[disableCounterKey] = false;

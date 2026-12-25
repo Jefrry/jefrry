@@ -14,8 +14,6 @@ const { policy, formattedDate } = usePrivacyPolicy();
 
       <p class="mt-4 text-sm text-muted">{{ policy.updated }}: <time :datetime="PRIVACY_UPDATED_AT">{{ formattedDate }}</time></p>
 
-      <p class="mt-6 rounded-lg border border-line bg-ocean p-4 text-sm text-ink">{{ policy.draft }}</p>
-
       <section v-for="section in policy.sections" :key="section.heading" class="mt-10">
         <h2 class="text-2xl font-medium">{{ section.heading }}</h2>
 

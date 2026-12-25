@@ -4,7 +4,6 @@ interface PrivacyPolicy {
   title: string;
   description: string;
   updated: string;
-  draft: string;
   sections: { heading: string; paragraphs: string[] }[];
   contactHeading: string;
   contactText: string;
@@ -12,7 +11,7 @@ interface PrivacyPolicy {
   sources: { label: string; href: string }[];
 }
 
-export const PRIVACY_UPDATED_AT = '2026-12-23';
+export const PRIVACY_UPDATED_AT = '2026-12-25';
 export const PRIVACY_CONTACT = 'contact@jefrry.dev';
 
 export const PRIVACY_POLICY: Record<Language, PrivacyPolicy> = {
@@ -20,7 +19,6 @@ export const PRIVACY_POLICY: Record<Language, PrivacyPolicy> = {
     title: 'Политика конфиденциальности',
     description: 'Порядок обработки данных посетителей сайта jefrry.dev и использования Яндекс Метрики и файлов cookie.',
     updated: 'Последнее обновление',
-    draft: 'Проект документа. Описывает целевой порядок работы сайта после внедрения согласия на аналитику. Механизм согласия ещё не внедрён полностью; сведения о хранении и передаче данных необходимо подтвердить до публикации.',
     sections: [
       {
         heading: 'Оператор и область действия',
@@ -32,8 +30,9 @@ export const PRIVACY_POLICY: Record<Language, PrivacyPolicy> = {
       {
         heading: 'Цели и основания обработки',
         paragraphs: [
-          'Аналитика предназначена для оценки посещаемости, источников переходов, интереса к проектам, резюме и контактам, а также улучшения сайта. Основанием для аналитики служит явно выраженное добровольное согласие посетителя. Отказ не ограничивает доступ к содержимому.',
-          'Технические данные, необходимые для доставки страниц, обеспечения безопасности и диагностики, и сведения из обращений обрабатываются отдельно от аналитики. Основания и объём такой обработки уточняются в соответствии с применимым законодательством и фактической конфигурацией инфраструктуры до публикации политики.',
+          'Я использую аналитику, чтобы оценивать посещаемость, источники переходов и интерес к проектам, резюме и контактам, а также улучшать сайт. По интересу посетителей к прототипам я оцениваю, насколько они востребованы, и решаю, какие проекты стоит развивать до MVP (минимально жизнеспособного продукта) и затем до версии, готовой к запуску.',
+          'Основанием для аналитики служит явно выраженное добровольное согласие посетителя. Отказ не ограничивает доступ к содержимому.',
+          'Технические данные, необходимые для доставки страниц, обеспечения безопасности и диагностики, и сведения из обращений обрабатываются отдельно от аналитики. Сведения об основаниях и объёме этой обработки уточняются.',
         ],
       },
       {
@@ -62,13 +61,13 @@ export const PRIVACY_POLICY: Record<Language, PrivacyPolicy> = {
         heading: 'Сроки хранения, удаление и размещение данных',
         paragraphs: [
           'Данные должны храниться не дольше, чем это необходимо для соответствующей цели, если иной срок не предусмотрен применимыми требованиями. По достижении цели или утрате основания обработки данные подлежат удалению, уничтожению или иному предусмотренному законом действию с учётом обязательных сроков и доступных средств обработки.',
-          'До публикации требуется уточнить фактические сроки хранения статистики Метрики, обращений и технических журналов VPS и провайдера, состав журналов, порядок удаления, получателей и страны размещения данных, в том числе наличие и условия возможной трансграничной передачи. Эти сведения пока не подтверждены.',
+          'Я уточняю сроки хранения статистики Метрики, обращений и технических журналов VPS и провайдера, состав журналов, порядок удаления, получателей данных, страны их хранения и условия возможной трансграничной передачи.',
         ],
       },
       {
         heading: 'Защита данных',
         paragraphs: [
-          'Для защиты данных предусмотрены передача сайта по HTTPS, ограничение доступа к данным и учётным записям, минимизация передаваемой информации и ограничение аналитики выбором посетителя. Фактические меры защиты инфраструктуры и доступа к журналам необходимо подтвердить до публикации.',
+          'Сайт использует HTTPS, ограничивает объём данных, передаваемых в Метрику, и включает аналитику только с согласия посетителя. Сведения о мерах защиты инфраструктуры и доступе к журналам уточняются.',
         ],
       },
       {
@@ -99,7 +98,6 @@ export const PRIVACY_POLICY: Record<Language, PrivacyPolicy> = {
     title: 'Privacy Policy',
     description: 'How visitor data is processed on jefrry.dev and how Yandex Metrica and cookies are used.',
     updated: 'Last updated',
-    draft: 'Draft document. It describes the intended operation of this website after analytics consent is implemented. The consent mechanism is not yet fully implemented; data retention and transfer details must be confirmed before publication.',
     sections: [
       {
         heading: 'Controller and scope',
@@ -111,8 +109,9 @@ export const PRIVACY_POLICY: Record<Language, PrivacyPolicy> = {
       {
         heading: 'Purposes and legal bases for processing',
         paragraphs: [
-          'Analytics is used to understand website traffic, referral sources, interest in projects, the resume and contact links, and to improve the website. Analytics is based on the visitor’s explicit, voluntary consent. Declining does not restrict access to the content.',
-          'Technical data necessary to deliver pages, provide security and diagnose issues, and information received in inquiries, are processed separately from analytics. The bases and scope of such processing must be clarified in line with applicable law and the actual infrastructure configuration before publication of this policy.',
+          'I use analytics to understand website traffic, referral sources, and interest in my projects, resume, and contact links, and to improve the site. I use visitor interest in prototypes to gauge demand and decide which projects to develop into minimum viable products (MVPs) and eventually into production-ready versions.',
+          'Analytics is based on the visitor’s explicit, voluntary consent. Declining does not restrict access to the content.',
+          'Technical data needed to deliver pages, keep the site secure and diagnose issues, as well as information received in inquiries, is processed separately from analytics. I am verifying the legal bases and scope of this processing.',
         ],
       },
       {
@@ -141,13 +140,13 @@ export const PRIVACY_POLICY: Record<Language, PrivacyPolicy> = {
         heading: 'Retention, deletion and data location',
         paragraphs: [
           'Data should be retained only as long as necessary for the relevant purpose, unless applicable requirements provide otherwise. Once the purpose is fulfilled or the basis for processing no longer exists, data is subject to deletion, destruction or another action required by law, taking mandatory retention periods and available processing tools into account.',
-          'Before publication, the actual retention periods for Metrica statistics, inquiries and technical logs of the VPS and hosting provider, the contents of logs, deletion procedures, recipients and countries where data is hosted must be clarified, including whether cross-border transfers occur and under what conditions. These details are not yet confirmed.',
+          'I am verifying how long Metrica statistics, inquiries, and technical logs from the VPS and hosting provider are retained, what the logs contain, how data is deleted, who receives it, where it is stored, and the conditions for any cross-border transfers.',
         ],
       },
       {
         heading: 'Data security',
         paragraphs: [
-          'The intended safeguards include serving the website over HTTPS, restricting access to data and accounts, minimising transmitted information and limiting analytics to the visitor’s choice. Actual infrastructure safeguards and access to logs must be confirmed before publication.',
+          'The website uses HTTPS, limits the data sent to Metrica, and enables analytics only with the visitor’s consent. I am verifying the infrastructure safeguards and who has access to the logs.',
         ],
       },
       {
