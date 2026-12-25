@@ -1,6 +1,8 @@
+import { PRIVACY_ROUTES } from '~/constants/privacy/privacyRoutes';
 import { getPublishedPages } from '~/constants/site/publishedPages';
 import { copyMetricaCampaign, getMetricaGoalParams, getMetricaReferrerPath, isPublishedMetricaPath } from '~/utils/site/metricaPayload';
 import type { NuxtApp } from '#app';
+import type { RouteLocationNormalized } from 'vue-router';
 
 type MetricaCommand = [counter: number, method: string, ...args: unknown[]];
 type Metrica = ((...command: MetricaCommand) => void) & { a?: IArguments[]; l?: number };
@@ -79,10 +81,17 @@ function scheduleNonBounce(send: () => void) {
 }
 
 function setup(nuxtApp: NuxtApp) {
-  const id = String(useRuntimeConfig().public.yandexMetricaId);
-  const local = /^(localhost|.*\.localhost|127(?:\.\d+){3}|\[::1\]|0\.0\.0\.0)$/i.test(location.hostname);
+  const config = useRuntimeConfig().public;
+  const id = String(config.yandexMetricaId);
   const counter = Number(id);
-  if (import.meta.dev || local || !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(counter)) {
+
+  function canUseCounter() {
+    const local = /^(localhost|.*\.localhost|127(?:\.\d+){3}|\[::1\]|0\.0\.0\.0)$/i.test(location.hostname);
+    return !import.meta.dev && !local && String(config.yandexMetricaId) === id
+      && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(counter);
+  }
+
+  if (!canUseCounter()) {
     return { provide: { metricaGoal: (_name: string, _params?: Record<string, string>) => {} } };
   }
 
@@ -92,19 +101,27 @@ function setup(nuxtApp: NuxtApp) {
   const { choice, refresh: refreshConsent } = nuxtApp.$analyticsConsent;
   const { language } = useLanguage();
   const head = nuxtApp.vueApp.runWithContext(() => injectHead());
-  const publishedPages = new Set(getPublishedPages(router.getRoutes()));
+  const trackablePaths = new Set(getPublishedPages(router.getRoutes()));
+  for (const path of PRIVACY_ROUTES) trackablePaths.delete(path);
   const documentUrl = new URL(location.href);
-  const documentReferrerPath = getMetricaReferrerPath(document.referrer, location.origin, publishedPages);
+  const documentReferrerPath = getMetricaReferrerPath(document.referrer, location.origin, trackablePaths);
   const disableCounterKey = `disableYaCounter${counter}` as const;
-  const allowed = computed(() => choice.value === 'accepted'
+  const excludedDestination = shallowRef<RouteLocationNormalized>();
+
+  function isTrackableRoute(to: RouteLocationNormalized) {
+    return to.matched.length > 0 && isPublishedMetricaPath(to.path, trackablePaths);
+  }
+
+  const trackablePage = computed(() => !excludedDestination.value
     && !error.value
-    && isPublishedMetricaPath(router.currentRoute.value.path, publishedPages));
+    && isTrackableRoute(router.currentRoute.value));
 
   let mounted = false;
+  let leavingDocument = false;
   let changingPage = false;
   let pageVersion = 0;
   let active = false;
-  let firstDocumentView = true;
+  let firstDocumentView = isPublishedMetricaPath(documentUrl.pathname, trackablePaths) && !error.value;
   let previousPath: string | undefined;
   let tag: { target: MetricaWindow; ready: Promise<boolean>; dispose: () => void } | undefined;
   let cancelNonBounce: (() => void) | undefined;
@@ -207,7 +224,8 @@ function setup(nuxtApp: NuxtApp) {
   function canTrackPage() {
     // Same-document storage changes do not dispatch a storage event here.
     refreshConsent();
-    return allowed.value && !changingPage && route.path === router.currentRoute.value.path;
+    return !leavingDocument && trackablePage.value && choice.value === 'accepted' && canUseCounter()
+      && !changingPage && route.path === router.currentRoute.value.path && route.path === location.pathname;
   }
 
   function trackGoal(name: string, params: Record<string, string> = {}) {
@@ -224,7 +242,7 @@ function setup(nuxtApp: NuxtApp) {
     if (!mounted || !canTrackPage() || path === previousPath) return;
     const version = pageVersion;
     try {
-      if (!await loadTag()) return;
+      if (!await loadTag() || version !== pageVersion) return;
       await nextTick();
       // Let page metadata and disposal of the previous page settle before reading the title.
       await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
@@ -267,7 +285,8 @@ function setup(nuxtApp: NuxtApp) {
       // Check consent at dispatch time, including localStorage property mutations.
       cancelNonBounce = scheduleNonBounce(() => {
         refreshConsent();
-        if (active && allowed.value) command('notBounce');
+        if (active && trackablePage.value && choice.value === 'accepted' && canUseCounter()
+          && isPublishedMetricaPath(location.pathname, trackablePaths)) command('notBounce');
       });
     }
 
@@ -289,10 +308,45 @@ function setup(nuxtApp: NuxtApp) {
     mounted = true;
     void trackPage();
   });
-  watch(allowed, (canTrack) => {
-    if (canTrack) void trackPage();
+  watch([trackablePage, choice], ([trackable, decision]) => {
+    if (!trackable) firstDocumentView = false;
+    if (trackable && decision === 'accepted') void trackPage();
     else stopCounter();
   }, { flush: 'sync' });
+
+  router.beforeEach((to) => {
+    if (!isTrackableRoute(to)) excludedDestination.value = to;
+  });
+  function clearExcludedDestination(to: RouteLocationNormalized) {
+    const pending = excludedDestination.value;
+    if (pending && (pending === to || pending === to.redirectedFrom)) excludedDestination.value = undefined;
+  }
+  router.afterEach((to, _from, failure) => {
+    if (failure) clearExcludedDestination(to);
+    else excludedDestination.value = undefined;
+  });
+  router.onError((_error, to) => clearExcludedDestination(to));
+
+  window.addEventListener('popstate', () => {
+    // The address changes before Vue Router runs any asynchronous guards.
+    if (!isPublishedMetricaPath(location.pathname, trackablePaths)) {
+      firstDocumentView = false;
+      stopCounter();
+    } else {
+      void trackPage();
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    leavingDocument = true;
+    firstDocumentView = false;
+    stopCounter();
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    leavingDocument = false;
+    void trackPage();
+  });
   nuxtApp.hook('page:start', () => {
     changingPage = true;
     pageVersion++;
