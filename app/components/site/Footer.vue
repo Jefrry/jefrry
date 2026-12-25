@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { profile, text, homePath, privacyPath } = useLanguage();
 const { trackContact } = useAnalytics();
+const emit = defineEmits<{ openCookieSettings: [event: MouseEvent] }>();
 </script>
 
 <template>
@@ -20,6 +21,8 @@ const { trackContact } = useAnalytics();
         <span>© 2026 {{ profile.name }}</span>
 
         <NuxtLink :to="privacyPath" class="border-l border-line pl-3">{{ text.privacyPolicy }}</NuxtLink>
+
+        <button type="button" class="cursor-pointer border-l border-line pl-3" @click="emit('openCookieSettings', $event)">{{ text.cookieSettings }}</button>
       </div>
 
       <a :href="`${homePath}#top`">{{ text.backToTop }}</a>

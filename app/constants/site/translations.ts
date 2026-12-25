@@ -13,6 +13,7 @@ interface Translation {
   skip: string;
   backToTop: string;
   privacyPolicy: string;
+  cookieSettings: string;
   cookieBanner: {
     description: string;
     decline: string;
@@ -43,6 +44,7 @@ export const TRANSLATIONS: Record<Language, Translation> = {
     skip: 'К содержимому',
     backToTop: 'Вернуться наверх ↑',
     privacyPolicy: 'Политика конфиденциальности',
+    cookieSettings: 'Настройки cookie',
     cookieBanner: {
       description: 'Я использую Яндекс Метрику и файлы cookie для анализа посещаемости и улучшения сайта. Вы можете принять или отклонить сбор аналитических данных.',
       decline: 'Отклонить',
@@ -71,6 +73,7 @@ export const TRANSLATIONS: Record<Language, Translation> = {
     skip: 'Skip to content',
     backToTop: 'Back to top ↑',
     privacyPolicy: 'Privacy Policy',
+    cookieSettings: 'Cookie Settings',
     cookieBanner: {
       description: 'I use Yandex Metrica and cookies to understand how visitors use this website and improve it. You can accept or decline analytics.',
       decline: 'Decline',

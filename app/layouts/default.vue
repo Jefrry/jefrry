@@ -4,6 +4,19 @@ import Footer from '~/components/site/Footer.vue';
 import CookieBanner from '~/components/site/CookieBanner.vue';
 
 const { text } = useLanguage();
+const cookieSettingsOpen = ref(false);
+let cookieSettingsButton: HTMLElement | null = null;
+
+function openCookieSettings(event: MouseEvent) {
+  cookieSettingsButton = event.currentTarget as HTMLElement;
+  cookieSettingsOpen.value = true;
+}
+
+function closeCookieSettings() {
+  cookieSettingsOpen.value = false;
+  cookieSettingsButton?.focus();
+  cookieSettingsButton = null;
+}
 </script>
 
 <template>
@@ -14,10 +27,10 @@ const { text } = useLanguage();
 
     <slot />
 
-    <Footer />
+    <Footer @open-cookie-settings="openCookieSettings" />
 
     <ClientOnly>
-      <CookieBanner />
+      <CookieBanner :settings-open="cookieSettingsOpen" @close-settings="closeCookieSettings" />
     </ClientOnly>
   </div>
 </template>

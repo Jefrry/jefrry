@@ -4,10 +4,36 @@ import type { NuxtApp } from '#app';
 type MetricaCommand = [counter: number, method: string, ...args: unknown[]];
 type Metrica = ((...command: MetricaCommand) => void) & { a?: IArguments[]; l?: number };
 
-declare global {
-  interface Window {
-    ym?: Metrica;
+type MetricaWindow = Window & {
+  ym?: Metrica;
+  [disableCounterKey: `disableYaCounter${number}`]: boolean | undefined;
+};
+
+function keepRetriesInFrame(target: Window) {
+  let storage: Storage;
+  try {
+    storage = target.localStorage;
+  } catch {
+    return;
   }
+
+  // The SDK persists this queue across documents. Discard it with each counter.
+  const retryKey = '_ym_retryReqs';
+  let retries: string | null = null;
+  const frameStorage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = {
+    getItem(key) {
+      return key === retryKey ? retries : storage.getItem(key);
+    },
+    setItem(key, value) {
+      if (key === retryKey) retries = value;
+      else storage.setItem(key, value);
+    },
+    removeItem(key) {
+      if (key === retryKey) retries = null;
+      else storage.removeItem(key);
+    },
+  };
+  Object.defineProperty(target, 'localStorage', { value: frameStorage });
 }
 
 function scheduleNonBounce(send: () => void) {
@@ -68,6 +94,7 @@ function setup(nuxtApp: NuxtApp) {
   const publishedPages = new Set(getPublishedPages(router.getRoutes()));
   const documentUrl = new URL(location.href);
   const documentReferrer = document.referrer;
+  const disableCounterKey = `disableYaCounter${counter}` as const;
   const allowed = computed(() => choice.value === 'accepted'
     && !error.value
     && publishedPages.has(router.currentRoute.value.path.replace(/\/?$/, '/')));
@@ -78,14 +105,14 @@ function setup(nuxtApp: NuxtApp) {
   let active = false;
   let firstDocumentView = true;
   let previousPath: string | undefined;
-  let tagLoad: Promise<boolean> | undefined;
+  let tag: { target: MetricaWindow; ready: Promise<boolean>; dispose: () => void } | undefined;
   let cancelNonBounce: (() => void) | undefined;
   const pendingGoals: [name: string, params: Record<string, string>][] = [];
 
   function command(method: string, ...args: unknown[]) {
     try {
-      if (!window.ym) return false;
-      window.ym(counter, method, ...args);
+      if (!tag?.target.ym) return false;
+      tag.target.ym(counter, method, ...args);
       return true;
     } catch {
       return false;
@@ -93,44 +120,63 @@ function setup(nuxtApp: NuxtApp) {
   }
 
   function loadTag() {
-    tagLoad ??= new Promise<boolean>((resolve) => {
+    if (tag) return tag.ready;
+
+    // Discard the SDK's browsing context on withdrawal, including its transport retries.
+    const frame = document.createElement('iframe');
+    frame.hidden = true;
+    document.body.append(frame);
+    const target = frame.contentWindow as MetricaWindow | null;
+    const frameDocument = frame.contentDocument;
+    if (!target || !frameDocument) {
+      frame.remove();
+      return Promise.resolve(false);
+    }
+
+    target[disableCounterKey] = true;
+    const loading = new AbortController();
+    const ready = new Promise<boolean>((resolve) => {
+      keepRetriesInFrame(target);
       const queue: IArguments[] = [];
       const originalPush = queue.push;
       const bootstrap: Metrica = Object.assign(function () {
         queue.push(arguments);
       }, { a: queue, l: Date.now() });
-      window.ym = bootstrap;
+      target.ym = bootstrap;
 
-      const script = document.createElement('script');
+      const script = frameDocument.createElement('script');
       script.async = true;
       script.src = 'https://mc.yandex.ru/metrika/tag.js';
 
-      function finish(success: boolean) {
+      const finish = (success: boolean) => {
         // The SDK can subscribe to the bootstrap queue without replacing ym.
-        const loaded = success && typeof window.ym === 'function'
-          && (window.ym !== bootstrap || (typeof queue.push === 'function' && queue.push !== originalPush));
-        if (!loaded) {
-          if (window.ym === bootstrap) delete window.ym;
-          script.remove();
-        }
+        const loaded = success && typeof target.ym === 'function'
+          && (target.ym !== bootstrap || (typeof queue.push === 'function' && queue.push !== originalPush));
         resolve(loaded);
-      }
+      };
 
-      script.addEventListener('load', () => finish(true), { once: true });
-      script.addEventListener('error', () => finish(false), { once: true });
-      try {
-        document.head.append(script);
-      } catch {
-        finish(false);
-      }
-    }).catch(() => false).then((loaded) => {
-      if (!loaded) {
-        tagLoad = undefined;
+      script.addEventListener('load', () => finish(true), { once: true, signal: loading.signal });
+      script.addEventListener('error', () => finish(false), { once: true, signal: loading.signal });
+      loading.signal.addEventListener('abort', () => finish(false), { once: true });
+      frameDocument.head.append(script);
+    }).catch(() => false);
+    const instance = {
+      target,
+      ready,
+      dispose() {
+        loading.abort();
+        frame.remove();
+      },
+    };
+    tag = instance;
+    void ready.then((loaded) => {
+      if (!loaded && tag === instance) {
+        tag = undefined;
         pendingGoals.length = 0;
+        instance.dispose();
       }
-      return loaded;
     });
-    return tagLoad;
+    return ready;
   }
 
   function stopCounter() {
@@ -139,9 +185,12 @@ function setup(nuxtApp: NuxtApp) {
     pendingGoals.length = 0;
     cancelNonBounce?.();
     cancelNonBounce = undefined;
-    if (!active) return;
+    if (!tag) return;
+    tag.target[disableCounterKey] = true;
+    if (active) command('destruct');
     active = false;
-    command('destruct');
+    tag.dispose();
+    tag = undefined;
   }
 
   function canTrackPage() {
@@ -154,7 +203,7 @@ function setup(nuxtApp: NuxtApp) {
     if (!canTrackPage()) return;
     const goalParams = { language: language.value, page_path: route.path, ...params };
     if (active) command('reachGoal', name, goalParams);
-    else if (tagLoad || !mounted) pendingGoals.push([name, goalParams]);
+    else if (tag || !mounted) pendingGoals.push([name, goalParams]);
   }
 
   async function trackPage() {
@@ -190,7 +239,8 @@ function setup(nuxtApp: NuxtApp) {
     }
     // The SDK falls back to document.referrer for empty values and omits self-referrers.
     const referrer = referer || url.href;
-    if (!active) {
+    if (!active && tag) {
+      tag.target[disableCounterKey] = false;
       active = command('init', {
         defer: true,
         webvisor: false,
@@ -200,7 +250,10 @@ function setup(nuxtApp: NuxtApp) {
         url: url.href,
         referrer,
       });
-      if (!active) return;
+      if (!active) {
+        tag.target[disableCounterKey] = true;
+        return;
+      }
       // Check consent at dispatch time, including localStorage property mutations.
       cancelNonBounce = scheduleNonBounce(() => {
         refreshConsent();
