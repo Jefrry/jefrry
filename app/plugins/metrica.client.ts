@@ -1,4 +1,5 @@
 import { getPublishedPages } from '~/constants/site/publishedPages';
+import { copyMetricaCampaign, getMetricaGoalParams, getMetricaReferrerPath, isPublishedMetricaPath } from '~/utils/site/metricaPayload';
 import type { NuxtApp } from '#app';
 
 type MetricaCommand = [counter: number, method: string, ...args: unknown[]];
@@ -93,11 +94,11 @@ function setup(nuxtApp: NuxtApp) {
   const head = nuxtApp.vueApp.runWithContext(() => injectHead());
   const publishedPages = new Set(getPublishedPages(router.getRoutes()));
   const documentUrl = new URL(location.href);
-  const documentReferrer = document.referrer;
+  const documentReferrerPath = getMetricaReferrerPath(document.referrer, location.origin, publishedPages);
   const disableCounterKey = `disableYaCounter${counter}` as const;
   const allowed = computed(() => choice.value === 'accepted'
     && !error.value
-    && publishedPages.has(router.currentRoute.value.path.replace(/\/?$/, '/')));
+    && isPublishedMetricaPath(router.currentRoute.value.path, publishedPages));
 
   let mounted = false;
   let changingPage = false;
@@ -122,20 +123,31 @@ function setup(nuxtApp: NuxtApp) {
   function loadTag() {
     if (tag) return tag.ready;
 
-    // Discard the SDK's browsing context on withdrawal, including its transport retries.
+    // A real document with no referrer keeps the SDK's implicit reads away
+    // from the page URL. An about:blank frame inherits the creating page as referrer.
+    const frameUrl = new URL('/metrica-frame.html', location.origin);
     const frame = document.createElement('iframe');
     frame.hidden = true;
+    frame.referrerPolicy = 'no-referrer';
+    frame.src = frameUrl.href;
+    const loading = new AbortController();
+    const frameReady = new Promise<boolean>(resolve => {
+      loading.signal.addEventListener('abort', () => resolve(false), { once: true });
+      frame.addEventListener('load', () => resolve(true), { once: true, signal: loading.signal });
+    });
     document.body.append(frame);
     const target = frame.contentWindow as MetricaWindow | null;
-    const frameDocument = frame.contentDocument;
-    if (!target || !frameDocument) {
+    if (!target) {
+      loading.abort();
       frame.remove();
-      return Promise.resolve(false);
+      return frameReady;
     }
+    const ready = frameReady.then(loaded => {
+      const frameDocument = frame.contentDocument;
+      if (!loaded || loading.signal.aborted || !frameDocument
+        || frameDocument.URL !== frameUrl.href || frameDocument.referrer) return false;
 
-    target[disableCounterKey] = true;
-    const loading = new AbortController();
-    const ready = new Promise<boolean>((resolve) => {
+      target[disableCounterKey] = true;
       keepRetriesInFrame(target);
       const queue: IArguments[] = [];
       const originalPush = queue.push;
@@ -144,21 +156,20 @@ function setup(nuxtApp: NuxtApp) {
       }, { a: queue, l: Date.now() });
       target.ym = bootstrap;
 
-      const script = frameDocument.createElement('script');
-      script.async = true;
-      script.src = 'https://mc.yandex.ru/metrika/tag.js';
+      return new Promise<boolean>(resolve => {
+        const script = frameDocument.createElement('script');
+        script.async = true;
+        script.referrerPolicy = 'no-referrer';
+        script.src = 'https://mc.yandex.ru/metrika/tag.js';
 
-      const finish = (success: boolean) => {
-        // The SDK can subscribe to the bootstrap queue without replacing ym.
-        const loaded = success && typeof target.ym === 'function'
-          && (target.ym !== bootstrap || (typeof queue.push === 'function' && queue.push !== originalPush));
-        resolve(loaded);
-      };
-
-      script.addEventListener('load', () => finish(true), { once: true, signal: loading.signal });
-      script.addEventListener('error', () => finish(false), { once: true, signal: loading.signal });
-      loading.signal.addEventListener('abort', () => finish(false), { once: true });
-      frameDocument.head.append(script);
+        script.addEventListener('load', () => {
+          // The SDK can subscribe to the bootstrap queue without replacing ym.
+          resolve(typeof target.ym === 'function' && (target.ym !== bootstrap || queue.push !== originalPush));
+        }, { once: true, signal: loading.signal });
+        script.addEventListener('error', () => resolve(false), { once: true, signal: loading.signal });
+        loading.signal.addEventListener('abort', () => resolve(false), { once: true });
+        frameDocument.head.append(script);
+      });
     }).catch(() => false);
     const instance = {
       target,
@@ -201,7 +212,9 @@ function setup(nuxtApp: NuxtApp) {
 
   function trackGoal(name: string, params: Record<string, string> = {}) {
     if (!canTrackPage()) return;
-    const goalParams = { language: language.value, page_path: route.path, ...params };
+    const safeParams = getMetricaGoalParams(name, params, language.value);
+    if (!safeParams) return;
+    const goalParams = { ...safeParams, language: language.value, page_path: route.path };
     if (active) command('reachGoal', name, goalParams);
     else if (tag || !mounted) pendingGoals.push([name, goalParams]);
   }
@@ -222,24 +235,21 @@ function setup(nuxtApp: NuxtApp) {
     if (version !== pageVersion || !canTrackPage() || path !== route.path || path === previousPath) return;
 
     const useDocumentAttribution = firstDocumentView && path === documentUrl.pathname;
-    let previousPage = previousPath;
-    let referer = previousPath ? new URL(previousPath, location.origin).href : '';
-    if (useDocumentAttribution && documentReferrer) {
-      referer = documentReferrer;
-      const source = new URL(referer);
-      if (source.origin === location.origin) {
-        previousPage = source.pathname;
-        referer = `${source.origin}${source.pathname}`;
-      }
-    }
     const url = new URL(path, location.origin);
-    if (useDocumentAttribution) {
-      url.search = documentUrl.search;
-      url.searchParams.delete('category');
+    const previousPage = previousPath ?? (useDocumentAttribution ? documentReferrerPath : undefined);
+    const referer = previousPage ? `${location.origin}${previousPage}` : undefined;
+    if (!tag) return;
+    try {
+      // Automatic requests and goals can use location.href. Keep the SDK's URL
+      // in sync with the tracked path, with no campaign data in the frame history.
+      if (tag.target.location.href !== url.href) tag.target.history.replaceState(null, '', url.href);
+    } catch {
+      stopCounter();
+      return;
     }
-    // The SDK falls back to document.referrer for empty values and omits self-referrers.
-    const referrer = referer || url.href;
-    if (!active && tag) {
+    if (useDocumentAttribution) copyMetricaCampaign(documentUrl, url);
+
+    if (!active) {
       tag.target[disableCounterKey] = false;
       active = command('init', {
         defer: true,
@@ -247,8 +257,8 @@ function setup(nuxtApp: NuxtApp) {
         clickmap: false,
         trackLinks: false,
         accurateTrackBounce: false,
-        url: url.href,
-        referrer,
+        trackHash: false,
+        ecommerce: false,
       });
       if (!active) {
         tag.target[disableCounterKey] = true;
@@ -263,7 +273,7 @@ function setup(nuxtApp: NuxtApp) {
 
     command('hit', url.href, {
       title: document.title,
-      referrer,
+      referer,
       params: {
         language: language.value,
         page_path: path,
