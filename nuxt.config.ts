@@ -1,8 +1,11 @@
 import tailwindcss from '@tailwindcss/vite';
 import { getPublishedPages } from './app/constants/site/publishedPages';
 import { ARTICLE_ROUTES } from './app/constants/articles/articleRoutes';
+import { PRIVACY_ROUTES } from './app/constants/privacy/privacyRoutes';
 
 const publishedPages = getPublishedPages(ARTICLE_ROUTES);
+// Privacy pages are prerendered but must not be included in the sitemap.
+const prerenderedPages = [...publishedPages, ...PRIVACY_ROUTES];
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-22',
@@ -18,7 +21,7 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: { publishedPages, public: { yandexMetricaId: '' } },
-  nitro: { prerender: { routes: [...publishedPages, '/sitemap.xml', '/robots.txt'] } },
+  nitro: { prerender: { routes: [...prerenderedPages, '/sitemap.xml', '/robots.txt'] } },
   app: {
     head: {
       htmlAttrs: { lang: 'ru' },

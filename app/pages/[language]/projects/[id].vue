@@ -41,7 +41,7 @@ const { trackProjectSource } = useAnalytics();
 
       <p v-if="content.period" class="mt-8 text-sm text-muted">{{ text.period }}: {{ content.period }}</p>
 
-      <a v-if="project.externalUrl" :href="project.externalUrl" class="mt-8 inline-block rounded border border-accent px-5 py-3 text-accent" @click="trackProjectSource(project.id, project.externalUrl)">{{ text.external }}</a>
+      <a v-if="project.externalUrl" :href="project.externalUrl" class="mt-8 inline-block rounded border border-accent px-5 py-3 text-accent" @click="trackProjectSource(project.id)">{{ text.external }}</a>
     </article>
   </main>
 </template>

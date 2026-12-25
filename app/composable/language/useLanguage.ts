@@ -19,6 +19,7 @@ export function useLanguage() {
   const language = computed(() => explicitLanguage.value ?? rootLanguage.value);
   const homePath = computed(() => explicitLanguage.value ? languagePath('/', language.value) : '/');
   const projectsPath = computed(() => `/${language.value}/projects/`);
+  const privacyPath = computed(() => `/${language.value}/privacy/`);
   const articlesPath = computed(() => router.hasRoute('language-articles') ? `/${language.value}/articles/` : undefined);
   const languages = computed(() => (['ru', 'en'] as const).map(option => ({
     language: option,
@@ -31,6 +32,7 @@ export function useLanguage() {
     explicitLanguage,
     homePath,
     projectsPath,
+    privacyPath,
     articlesPath,
     languages,
     profile: computed(() => PROFILES[language.value]),

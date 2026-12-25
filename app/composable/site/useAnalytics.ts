@@ -9,12 +9,8 @@ export function useAnalytics() {
     trackResumeDownload(filePath: string) {
       trackGoal('resume_download', { file_path: filePath });
     },
-    trackProjectSource(projectId: string, targetUrl: string) {
-      trackGoal('project_source_click', {
-        project_id: projectId,
-        target_url: targetUrl,
-        target_host: new URL(targetUrl).host,
-      });
+    trackProjectSource(projectId: string) {
+      trackGoal('project_source_click', { project_id: projectId });
     },
     trackContact(href: string, placement: 'hero' | 'footer') {
       const url = new URL(href);

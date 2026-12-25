@@ -12,6 +12,13 @@ interface Translation {
   language: string;
   skip: string;
   backToTop: string;
+  privacyPolicy: string;
+  cookieSettings: string;
+  cookieBanner: {
+    description: string;
+    decline: string;
+    accept: string;
+  };
   authorContacts: string;
   technologies: string;
   mainTechnologies: string;
@@ -36,6 +43,13 @@ export const TRANSLATIONS: Record<Language, Translation> = {
     language: 'Язык',
     skip: 'К содержимому',
     backToTop: 'Вернуться наверх ↑',
+    privacyPolicy: 'Политика конфиденциальности',
+    cookieSettings: 'Настройки cookie',
+    cookieBanner: {
+      description: 'Я использую Яндекс Метрику и файлы cookie для анализа посещаемости и улучшения сайта. Вы можете принять или отклонить сбор аналитических данных.',
+      decline: 'Отклонить',
+      accept: 'Принять',
+    },
     authorContacts: 'Контакты автора',
     technologies: 'Технологии',
     mainTechnologies: 'Основные технологии',
@@ -58,6 +72,13 @@ export const TRANSLATIONS: Record<Language, Translation> = {
     language: 'Language',
     skip: 'Skip to content',
     backToTop: 'Back to top ↑',
+    privacyPolicy: 'Privacy Policy',
+    cookieSettings: 'Cookie Settings',
+    cookieBanner: {
+      description: 'I use Yandex Metrica and cookies to understand how visitors use this website and improve it. You can accept or decline analytics.',
+      decline: 'Decline',
+      accept: 'Accept',
+    },
     authorContacts: 'Author contacts',
     technologies: 'Technologies',
     mainTechnologies: 'Main technologies',
